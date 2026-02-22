@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>澳門法律問答系統 | 蝦仔</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+        
+        .search-box {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+        }
+        
+        .search-box textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+        
+        .search-box textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .search-box button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .search-box button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .search-box button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border: 3px solid #667eea;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .results {
+            display: none;
+        }
+        
+        .result-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        
+        .result-card h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .result-card h2::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 2px;
+        }
+        
+        .summary {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .summary h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .summary p {
+            color: #555;
+            line-height: 1.7;
+        }
+        
+        .law-sources {
+            margin-top: 20px;
+        }
+        
+        .law-sources h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .law-item {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .law-item h4 {
+            color: #667eea;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+        
+        .law-item p {
+            color: #666;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        
+        .law-item .source {
+            color: #999;
+            font-size: 0.85rem;
+            margin-top: 8px;
+        }
+        
+        .detailed-analysis {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .detailed-analysis h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .detailed-analysis .content {
+            color: #444;
+            line-height: 1.8;
+            white-space: pre-wrap;
+        }
+        
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        footer {
+            text-align: center;
+            color: rgba(255,255,255,0.7);
+            margin-top: 40px;
+            padding: 20px;
+        }
+        
+        .emoji {
+            font-size: 1.2em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚖️ 澳門法律問答系統</h1>
+            <p>輸入你嘅法律問題，我會幫你搜尋相關法條並分析</p>
+        </header>
+        
+        <div class="search-box">
+            <textarea id="question" placeholder="例如：我想知租舖要簽咩合約？業主同租客有咩權利義務？"></textarea>
+            <button id="submitBtn" onclick="searchLaw()">🔍 搜尋法律條文</button>
+        </div>
+        
+        <div id="loading" class="loading" style="display: none;">
+            正在搜尋相關法律條文...
+        </div>
+        
+        <div id="results" class="results">
+            <div class="result-card">
+                <h2>📋 分析結果</h2>
+                
+                <div class="summary">
+                    <h3>📝 簡短摘要</h3>
+                    <p id="summaryText"></p>
+                </div>
+                
+                <div class="law-sources">
+                    <h3>📚 相關法律條文</h3>
+                    <div id="lawItems"></div>
+                </div>
+                
+                <div class="detailed-analysis">
+                    <h3>🔍 詳細分析</h3>
+                    <div id="analysisText" class="content"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="error" class="error" style="display: none;"></div>
+    </div>
+    
+    <footer>
+        <p>Powered by 蝦仔 ❤️‍🔥 | 資料來源：澳門特別行政區法務局</p>
+    </footer>
+    
+    <script>
+        async function searchLaw() {
+            const question = document.getElementById('question').value.trim();
+            const submitBtn = document.getElementById('submitBtn');
+            const loading = document.getElementById('loading');
+            const results = document.getElementById('results');
+            const error = document.getElementById('error');
+            
+            if (!question) {
+                alert('請輸入法律問題');
+                return;
+            }
+            
+            submitBtn.disabled = true;
+            loading.style.display = 'block';
+            results.style.display = 'none';
+            error.style.display = 'none';
+            
+            try {
+                const response = await fetch('/api/search', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ question })
+                });
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+                
+                document.getElementById('summaryText').textContent = data.summary;
+                document.getElementById('analysisText').textContent = data.analysis;
+                
+                const lawItemsHtml = data.laws.map(law => `
+                    <div class="law-item">
+                        <h4>${law.title}</h4>
+                        <p>${law.content}</p>
+                        <div class="source">來源：${law.source}</div>
+                    </div>
+                `).join('');
+                document.getElementById('lawItems').innerHTML = lawItemsHtml;
+                
+                results.style.display = 'block';
+            } catch (err) {
+                error.textContent = '發生錯誤：' + err.message;
+                error.style.display = 'block';
+            } finally {
+                submitBtn.disabled = false;
+                loading.style.display = 'none';
+            }
+        }
+        
+        document.getElementById('question').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                searchLaw();
+            }
+        });
+    </script>
+</body>
+</html>
